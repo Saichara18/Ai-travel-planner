@@ -13,11 +13,13 @@ function WanderlustAI() {
   const [duration, setDuration] = useState(3);
   const [budget, setBudget] = useState('Moderate (Standard)');
   const [vibe, setVibe] = useState('Balanced');
+  const [itinerary, setItinerary] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true);
+    setItinerary('');
 
     const formState = {
       destination,
@@ -26,11 +28,27 @@ function WanderlustAI() {
       vibe,
     };
 
-    console.log('Wanderlust AI form submitted:', formState);
+    try {
+      const response = await fetch('http://localhost:4000/api/itinerary', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formState),
+      });
 
-    window.setTimeout(() => {
+      if (!response.ok) {
+        throw new Error('Failed to generate itinerary.');
+      }
+
+      const data = await response.json();
+      setItinerary(data.itinerary || 'No itinerary returned.');
+    } catch (error) {
+      console.error(error);
+      setItinerary('Unable to generate itinerary. Please try again.');
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
